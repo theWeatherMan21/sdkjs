@@ -121,8 +121,19 @@
 			["Arial", "Liberation Sans", "Helvetica", "Nimbus Sans L"],
 			["Times New Roman", "Liberation Serif"],
 			["Courier New", "Liberation Mono"],
-			["Segoe", "Segoe UI"],
-			["Cambria", "Caladea"]
+			["Segoe", "Segoe UI", "Selawik"],
+			["Cambria", "Caladea"],
+			["Calibri", "Calibri Light", "Carlito"],
+			["Consolas", "Cascadia Mono", "Liberation Mono", "Courier New"],
+			["Aptos", "Aptos Display", "Aptos Narrow", "Calibri", "Carlito", "Liberation Sans"],
+			["SimSun", "NSimSun", "\u5B8B\u4F53", "\u65B0\u5B8B\u4F53", "STSong", "\u534E\u6587\u5B8B\u4F53", "Noto Serif CJK SC", "Songti SC"],
+			["SimHei", "\u9ED1\u4F53", "STHeiti", "\u534E\u6587\u9ED1\u4F53", "Noto Sans CJK SC", "Heiti SC", "PingFang SC"],
+			["Microsoft YaHei", "\u5FAE\u8F6F\u96C5\u9ED1", "Microsoft YaHei UI", "DengXian", "\u7B49\u7EBF", "DengXian Light", "Noto Sans CJK SC", "PingFang SC", "Heiti SC"],
+			["KaiTi", "\u6977\u4F53", "\u6977\u4F53_GB2312", "SimKai", "STKaiti", "\u534E\u6587\u6977\u4F53", "LXGW WenKai", "Kaiti SC", "Kai"],
+			["FangSong", "\u4EFF\u5B8B", "\u4EFF\u5B8B_GB2312", "STFangsong", "\u534E\u6587\u4EFF\u5B8B", "Zhuque Fangsong (technical preview)", "Noto Serif CJK SC", "Songti SC"],
+			["Microsoft JhengHei", "\u5FAE\u8EDF\u6B63\u9ED1\u9AD4", "Microsoft JhengHei UI", "Noto Sans CJK TC", "PingFang TC", "Heiti TC"],
+			["PMingLiU", "MingLiU", "\u65B0\u7D30\u660E\u9AD4", "\u7D30\u660E\u9AD4", "Noto Serif CJK TC", "Songti TC", "LiSong Pro"],
+			["DFKai-SB", "\u6A19\u6977\u9AD4", "LXGW WenKai", "BiauKaiTC Regular", "Kaiti TC"]
 		];
 		this.FD_Ascii_Font_Like_Main = {
 			"Cambria Math"  : 0,
@@ -146,9 +157,76 @@
 
 			"Segoe"             : 5,
 			"Segoe UI"          : 5,
+			"Selawik"           : 5,
 
 			"Cambria"           : 6,
-			"Caladea"           : 6
+			"Caladea"           : 6,
+
+			"Calibri"           : 7,
+			"Calibri Light"     : 7,
+			"Carlito"           : 7,
+
+			"Consolas"          : 8,
+			"Cascadia Mono"     : 8,
+
+			"Aptos"             : 9,
+			"Aptos Display"     : 9,
+			"Aptos Narrow"      : 9,
+
+			"SimSun"            : 10,
+			"NSimSun"           : 10,
+			"\u5B8B\u4F53"      : 10,
+			"\u65B0\u5B8B\u4F53": 10,
+			"STSong"            : 10,
+			"\u534E\u6587\u5B8B\u4F53": 10,
+			"Noto Serif CJK SC" : 10,
+			"Songti SC"         : 10,
+
+			"SimHei"            : 11,
+			"\u9ED1\u4F53"      : 11,
+			"STHeiti"           : 11,
+			"\u534E\u6587\u9ED1\u4F53": 11,
+			"Noto Sans CJK SC"  : 11,
+			"Heiti SC"          : 11,
+
+			"Microsoft YaHei"   : 12,
+			"\u5FAE\u8F6F\u96C5\u9ED1": 12,
+			"Microsoft YaHei UI": 12,
+			"DengXian"          : 12,
+			"\u7B49\u7EBF"      : 12,
+			"DengXian Light"    : 12,
+			"PingFang SC"       : 12,
+
+			"KaiTi"             : 13,
+			"\u6977\u4F53"      : 13,
+			"\u6977\u4F53_GB2312": 13,
+			"SimKai"            : 13,
+			"STKaiti"           : 13,
+			"\u534E\u6587\u6977\u4F53": 13,
+			"LXGW WenKai"       : 13,
+			"Kaiti SC"          : 13,
+			"Kai"               : 13,
+
+			"FangSong"          : 14,
+			"\u4EFF\u5B8B"      : 14,
+			"\u4EFF\u5B8B_GB2312": 14,
+			"STFangsong"        : 14,
+			"\u534E\u6587\u4EFF\u5B8B": 14,
+			"Zhuque Fangsong (technical preview)": 14,
+
+			"Microsoft JhengHei": 15,
+			"\u5FAE\u8EDF\u6B63\u9ED1\u9AD4": 15,
+			"Microsoft JhengHei UI": 15,
+			"Noto Sans CJK TC"  : 15,
+
+			"PMingLiU"          : 16,
+			"MingLiU"           : 16,
+			"\u65B0\u7D30\u660E\u9AD4": 16,
+			"\u7D30\u660E\u9AD4": 16,
+			"Noto Serif CJK TC" : 16,
+
+			"DFKai-SB"          : 17,
+			"\u6A19\u6977\u9AD4": 17
 		};
 
 		this.ChangeGlyphsMap = {
