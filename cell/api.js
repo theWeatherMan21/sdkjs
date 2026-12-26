@@ -9778,6 +9778,59 @@ var editor;
 		return !!(dep && dep.bManualCalcMode);
 	};
 
+	spreadsheet_api.prototype.asc_setWorkbookDefaultFont = function (fontName, fontSize) {
+		try {
+			if (!this.wb || !this.wb.model || !AscCommonExcel || !AscCommonExcel.g_oDefaultFormat || !AscCommonExcel.g_oDefaultFormat.Font) {
+				return false;
+			}
+			// Only apply default font to a pristine blank single-sheet workbook (never mutate existing user files).
+			var sheetsCount = this.wb.model.getSheetsCount ? this.wb.model.getSheetsCount() : 0;
+			var ws = this.wb.getWorksheet ? this.wb.getWorksheet() : null;
+			if (!ws || sheetsCount > 1) {
+				return false;
+			}
+			var maxRow = ws.rowsData && ws.rowsData.getMaxIndex ? ws.rowsData.getMaxIndex() : -1;
+			if (maxRow >= 0) {
+				var hasData = false;
+				var rEnd = Math.min(maxRow, 100);
+				for (var r = 0; r <= rEnd && !hasData; r++) {
+					var cellRow = ws.rowsData.get ? ws.rowsData.get(r) : null;
+					if (cellRow) hasData = true;
+				}
+				if (hasData) return false;
+			}
+			var defFont = AscCommonExcel.g_oDefaultFormat.Font;
+			var fn = fontName && String(fontName).trim();
+			var fs = parseFloat(fontSize);
+			if (fn) {
+				defFont.setName(fn);
+				if (defFont.setScheme && Asc.EFontScheme) {
+					defFont.setScheme(Asc.EFontScheme.fontschemeNone);
+				}
+				if (AscCommonExcel.g_oDefaultFormat.xfs && AscCommonExcel.g_oDefaultFormat.xfs.font && AscCommonExcel.g_oDefaultFormat.xfs.font !== defFont) {
+					AscCommonExcel.g_oDefaultFormat.xfs.font.setName(fn);
+				}
+			}
+			if (!isNaN(fs) && fs >= 6 && fs <= 72) {
+				defFont.setSize(fs);
+				if (AscCommonExcel.g_oDefaultFormat.xfs && AscCommonExcel.g_oDefaultFormat.xfs.font && AscCommonExcel.g_oDefaultFormat.xfs.font !== defFont) {
+					AscCommonExcel.g_oDefaultFormat.xfs.font.setSize(fs);
+				}
+			}
+			var t = this;
+			if (fn && t._loadFonts) {
+				var fontsMap = {};
+				fontsMap[fn] = 1;
+				t._loadFonts(fontsMap, function () {
+					t.wb && t.wb.updateAllView && t.wb.updateAllView();
+				});
+			}
+			return true;
+		} catch (_e) {
+			return false;
+		}
+	};
+
 	spreadsheet_api.prototype.addCustomFunction = function(func, options) {
 		let wb = this.wb;
 		if (!wb) {
@@ -10793,6 +10846,7 @@ var editor;
   prot["asc_UpdateCalcSettings"] = prot.asc_UpdateCalcSettings;
   prot["asc_setManualCalcMode"] = prot.asc_setManualCalcMode;
   prot["asc_getManualCalcMode"] = prot.asc_getManualCalcMode;
+  prot["asc_setWorkbookDefaultFont"] = prot.asc_setWorkbookDefaultFont;
 
   prot["asc_getCustomFunctionInfo"]= prot.asc_getCustomFunctionInfo;
 
