@@ -9778,8 +9778,12 @@ var editor;
 		return !!(dep && dep.bManualCalcMode);
 	};
 
-	spreadsheet_api.prototype.asc_setWorkbookDefaultFont = function (fontName, fontSize) {
+	spreadsheet_api.prototype.asc_setWorkbookDefaultFont = function (fontName, fontSize, cnFontName, cnFontSize) {
 		try {
+			var cnFn = cnFontName && String(cnFontName).trim();
+			if (cnFn && typeof AscCommon !== 'undefined' && AscCommon.setPreferredChineseDefaultFont) {
+				AscCommon.setPreferredChineseDefaultFont(cnFn);
+			}
 			if (!this.wb || !this.wb.model || !AscCommonExcel || !AscCommonExcel.g_oDefaultFormat || !AscCommonExcel.g_oDefaultFormat.Font) {
 				return false;
 			}
@@ -9800,8 +9804,8 @@ var editor;
 				if (hasData) return false;
 			}
 			var defFont = AscCommonExcel.g_oDefaultFormat.Font;
-			var fn = fontName && String(fontName).trim();
-			var fs = parseFloat(fontSize);
+			var fn = (fontName && String(fontName).trim()) || cnFn;
+			var fs = parseFloat(fontSize || cnFontSize);
 			if (fn) {
 				defFont.setName(fn);
 				if (defFont.setScheme && Asc.EFontScheme) {
@@ -9818,9 +9822,10 @@ var editor;
 				}
 			}
 			var t = this;
-			if (fn && t._loadFonts) {
+			if ((fn || cnFn) && t._loadFonts) {
 				var fontsMap = {};
-				fontsMap[fn] = 1;
+				if (fn) fontsMap[fn] = 1;
+				if (cnFn) fontsMap[cnFn] = 1;
 				t._loadFonts(fontsMap, function () {
 					t.wb && t.wb.updateAllView && t.wb.updateAllView();
 				});

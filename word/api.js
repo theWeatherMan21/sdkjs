@@ -15216,6 +15216,58 @@ background-repeat: no-repeat;\
 	asc_docs_api.prototype['asc_SelectSearchElement']                   = asc_docs_api.prototype.asc_SelectSearchElement;
 	asc_docs_api.prototype['sync_ReplaceAllCallback']                   = asc_docs_api.prototype.sync_ReplaceAllCallback;
 	asc_docs_api.prototype['sync_SearchEndCallback']                    = asc_docs_api.prototype.sync_SearchEndCallback;
+	asc_docs_api.prototype.asc_setDocumentDefaultFonts = function(cnFont, cnSize, enFont, enSize)
+	{
+		try {
+			var cnFn = cnFont && String(cnFont).trim();
+			var enFn = enFont && String(enFont).trim();
+			if (cnFn && typeof AscCommon !== "undefined" && AscCommon.setPreferredChineseDefaultFont) {
+				AscCommon.setPreferredChineseDefaultFont(cnFn);
+			}
+			var logicDoc = this.WordControl && this.WordControl.m_oLogicDocument;
+			if (!logicDoc || !logicDoc.Styles || !logicDoc.Styles.Default || !logicDoc.Styles.Default.TextPr) {
+				return false;
+			}
+			if (typeof AscCommon !== "undefined" && AscCommon.History && AscCommon.History.Have_Changes && AscCommon.History.Have_Changes()) {
+				return false;
+			}
+			var docContent = logicDoc.Document && logicDoc.Document.Content;
+			if (docContent && docContent.length > 1) {
+				return false;
+			}
+			if (docContent && docContent.length === 1 && docContent[0] && typeof docContent[0].GetText === "function") {
+				var firstText = docContent[0].GetText();
+				if (firstText && String(firstText).trim().length > 0) {
+					return false;
+				}
+			}
+			var defTextPr = logicDoc.Styles.Default.TextPr;
+			if (defTextPr.RFonts) {
+				if (cnFn) defTextPr.RFonts.EastAsia = { Name: cnFn, Index: -1 };
+				if (enFn) {
+					defTextPr.RFonts.Ascii = { Name: enFn, Index: -1 };
+					defTextPr.RFonts.HAnsi = { Name: enFn, Index: -1 };
+				}
+			}
+			var fs = parseFloat(enSize || cnSize);
+			if (!isNaN(fs) && fs >= 6 && fs <= 72) {
+				defTextPr.FontSize = fs;
+			}
+			if (AscCommon.g_font_loader && typeof g_fontApplication !== "undefined") {
+				if (cnFn) AscCommon.g_font_loader.LoadFont(g_fontApplication.GetFontInfo(cnFn));
+				if (enFn) AscCommon.g_font_loader.LoadFont(g_fontApplication.GetFontInfo(enFn));
+			}
+			if (logicDoc.Styles.Default && logicDoc.Styles.Default.CheckDefaultEastAsiaFont) {
+				logicDoc.Styles.Default.CheckDefaultEastAsiaFont();
+			}
+			if (logicDoc.Recalculate) logicDoc.Recalculate();
+			if (logicDoc.UpdateInterface) logicDoc.UpdateInterface();
+			return true;
+		} catch (_e) {
+			return false;
+		}
+	};
+	asc_docs_api.prototype['asc_setDocumentDefaultFonts'] = asc_docs_api.prototype.asc_setDocumentDefaultFonts;
 	asc_docs_api.prototype['put_TextPrFontName']                        = asc_docs_api.prototype.put_TextPrFontName;
 	asc_docs_api.prototype['put_TextPrFontSize']                        = asc_docs_api.prototype.put_TextPrFontSize;
 	asc_docs_api.prototype['put_TextPrBold']                            = asc_docs_api.prototype.put_TextPrBold;

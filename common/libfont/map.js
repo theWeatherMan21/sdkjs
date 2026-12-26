@@ -1610,8 +1610,29 @@
 			_chinese_lang.Ranges.push(0xFFEF);
 			_chinese_lang.CodePage1Mask = (1 << 18) | (1 << 20);
 			_chinese_lang.CodePage2Mask = 0;
-			_chinese_lang.DefaultFont = "SimSun";
+			var _prefCnFont = "SimSun";
+			try {
+				if (typeof window !== "undefined" && window.localStorage) {
+					var _storedCn = window.localStorage.getItem("dc-default-cn-font");
+					if (_storedCn && _storedCn.trim()) _prefCnFont = _storedCn.trim();
+				}
+			} catch (_e) {}
+			_chinese_lang.DefaultFont = _prefCnFont;
 			this.Languages.push(_chinese_lang);
+			if (typeof AscCommon !== "undefined") {
+				var _cnLangRef = _chinese_lang;
+				AscCommon.setPreferredChineseDefaultFont = function (fontName) {
+					if (!fontName || typeof fontName !== "string") return;
+					var trimmed = fontName.trim();
+					if (!trimmed) return;
+					_cnLangRef.DefaultFont = trimmed;
+					try {
+						if (typeof window !== "undefined" && window.localStorage) {
+							window.localStorage.setItem("dc-default-cn-font", trimmed);
+						}
+					} catch (_e) {}
+				};
+			}
 
 			// debug!!!
 			/*
