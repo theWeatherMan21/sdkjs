@@ -9761,6 +9761,23 @@ var editor;
 		this.wb.updateCalcSettings(oCalcSettings);
 	};
 
+	spreadsheet_api.prototype.asc_setManualCalcMode = function (bManual) {
+		var dep = this.wbModel && this.wbModel.dependencyFormulas;
+		if (!dep) {
+			return;
+		}
+		var wasManual = !!dep.bManualCalcMode;
+		dep.bManualCalcMode = !!bManual;
+		if (wasManual && !dep.bManualCalcMode) {
+			dep.calcTree();
+		}
+	};
+
+	spreadsheet_api.prototype.asc_getManualCalcMode = function () {
+		var dep = this.wbModel && this.wbModel.dependencyFormulas;
+		return !!(dep && dep.bManualCalcMode);
+	};
+
 	spreadsheet_api.prototype.addCustomFunction = function(func, options) {
 		let wb = this.wb;
 		if (!wb) {
@@ -10774,6 +10791,8 @@ var editor;
 
   prot["asc_GetCalcSettings"] = prot.asc_GetCalcSettings;
   prot["asc_UpdateCalcSettings"] = prot.asc_UpdateCalcSettings;
+  prot["asc_setManualCalcMode"] = prot.asc_setManualCalcMode;
+  prot["asc_getManualCalcMode"] = prot.asc_getManualCalcMode;
 
   prot["asc_getCustomFunctionInfo"]= prot.asc_getCustomFunctionInfo;
 

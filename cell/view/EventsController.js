@@ -1190,8 +1190,25 @@
 							break;
 						}
 						// Special case (movement in the selected area is possible)
+						var _enterDir = 'down';
+						try {
+							_enterDir = (window.localStorage && window.localStorage.getItem('sse-settings-enter-direction')) || 'down';
+						} catch (_e) { _enterDir = 'down'; }
+						if (_enterDir === 'none') {
+							bSelectionActivePointChanged = false;
+							break;
+						}
 						bSelectionActivePointChanged = true;
-						if (bIsSelect) {
+						if (_enterDir === 'up') {
+							nDeltaRow = bIsSelect ? +1 : -1;
+							if (bIsSelect) { bIsSelect = false; oThis.lastTab = null; }
+						} else if (_enterDir === 'right') {
+							nDeltaColumn = bIsSelect ? -1 : +1;
+							if (bIsSelect) { bIsSelect = false; oThis.lastTab = null; }
+						} else if (_enterDir === 'left') {
+							nDeltaColumn = bIsSelect ? +1 : -1;
+							if (bIsSelect) { bIsSelect = false; oThis.lastTab = null; }
+						} else if (bIsSelect) {
 							nDeltaRow = -1;			// (shift + enter) - move up cells by 1 row
 							bIsSelect = false;	// Let's drop shift because we're not selecting
 							oThis.lastTab = null;

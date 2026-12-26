@@ -646,6 +646,7 @@
 		this.cleanCellCache = {};
 		//lock
 		this.lockCounter = 0;
+		this.bManualCalcMode = false;
 		//defined name
 		this.defNames = {wb: {}, sheet: {}, xlchartIndex: null};
 		this.tableNamePattern = "Table";
@@ -1679,7 +1680,7 @@
 			this.buildPivot = [];
 		},
 		calcTree: function(callback, forceRecal) {
-			if (this.lockCounter > 0) {
+			if (this.lockCounter > 0 || (this.bManualCalcMode && !forceRecal)) {
 				callback && callback();
 				return;
 			}
@@ -4374,7 +4375,7 @@
 			formulas = this.getAllFormulas();
 		}
 		this.dependencyFormulas.notifyChanged(formulas);
-		this.dependencyFormulas.calcTree();
+		this.dependencyFormulas.calcTree(null, true);
 		AscCommon.History.Create_NewPoint();
 		AscCommon.History.StartTransaction();
 		AscCommon.History.Add(AscCommonExcel.g_oUndoRedoWorkbook, AscCH.historyitem_Workbook_Calculate, sheetId,
