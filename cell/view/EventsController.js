@@ -135,6 +135,12 @@
 
 			this.lastTab = null;
 
+			this._pendingWheelX = 0;
+			this._pendingWheelY = 0;
+			this._wheelRafId = 0;
+			this._wheelMoveTimer = null;
+			this._lastWheelEvent = null;
+
 			this.skipCellEditor = false;
 
 			this.isElementEventsInit = false;
@@ -217,13 +223,14 @@
 				if (this.widget.addEventListener) {
 					// https://developer.mozilla.org/en-US/docs/Web/Reference/Events/wheel
 					// detect available wheel event
-					var nameWheelEvent = (!AscCommon.AscBrowser.isMacOs && "onwheel" in document.createElement("div")) ? "wheel" :	// Modern browsers support "wheel"
+					var nameWheelEvent = ("onwheel" in document.createElement("div")) ? "wheel" :	// Modern browsers support "wheel"
 						document.onmousewheel !== undefined ? "mousewheel" : 				// Webkit and IE support at least "mousewheel"
 							"DOMMouseScroll";												// let's assume that remaining browsers are older Firefox
+					var wheelOpts = (nameWheelEvent === "wheel") ? { passive: false } : false;
 
 					this.widget.addEventListener(nameWheelEvent, function () {
 						return self._onMouseWheel.apply(self, arguments);
-					}, false);
+					}, wheelOpts);
 					this.widget.addEventListener('contextmenu', function (e) {
 						e.stopPropagation();
 						e.preventDefault();
@@ -253,6 +260,16 @@
 		};
 
 		asc_CEventsController.prototype.destroy = function () {
+			if (this._wheelRafId) {
+				if (window.cancelAnimationFrame) window.cancelAnimationFrame(this._wheelRafId);
+				else clearTimeout(this._wheelRafId);
+				this._wheelRafId = 0;
+			}
+			if (this._wheelMoveTimer) {
+				clearTimeout(this._wheelMoveTimer);
+				this._wheelMoveTimer = null;
+			}
+			this._lastWheelEvent = null;
 			return this;
 		};
 
@@ -2149,6 +2166,89 @@
 			var self = this;
 			var deltaX = 0, deltaY = 0;
 
+			const wb = window["Asc"]["editor"].wb;
+			if (wb.smoothScroll && AscCommon.AscBrowser.isMacOs) {
+				let rawX = 0, rawY = 0;
+				if (event.deltaMode === 1) { // DOM_DELTA_LINE
+					rawX = (event.deltaX || 0) * 32;
+					rawY = (event.deltaY || 0) * 32;
+				} else if (event.deltaMode === 2) { // DOM_DELTA_PAGE
+					rawX = (event.deltaX || 0) * 400;
+					rawY = (event.deltaY || 0) * 400;
+				} else if (typeof event.deltaY === 'number' || typeof event.deltaX === 'number') {
+					rawX = event.deltaX || 0;
+					rawY = event.deltaY || 0;
+				} else {
+					rawX = event.wheelDeltaX ? (-event.wheelDeltaX / 3) : 0;
+					rawY = event.wheelDeltaY ? (-event.wheelDeltaY / 3) : (event.wheelDelta ? (-event.wheelDelta / 3) : 0);
+				}
+				// Soft dominant-axis lock (ratio > 2.5) to prevent diagonal drift while preserving 2D glide
+				const absX = Math.abs(rawX), absY = Math.abs(rawY);
+				if (absY > absX * 2.5) rawX = 0;
+				else if (absX > absY * 2.5) rawY = 0;
+
+				const dpr = AscCommon.AscBrowser.retinaPixelRatio || 1;
+				const ws = wb.getWorksheet();
+				const hUnit = Asc.round(ws.getHScrollStep()) || 1;
+				const vUnit = Asc.round(ws.getVScrollStep()) || 1;
+				deltaX = (rawX * dpr) / hUnit;
+				deltaY = (rawY * dpr) / vUnit;
+
+				if (this.handlers.trigger("graphicObjectMouseWheel", deltaX, deltaY)) {
+					self._onMouseMove(event);
+					AscCommon.stopEvent(event);
+					return true;
+				}
+
+				if (rawX || rawY) {
+					this._pendingWheelX += rawX;
+					this._pendingWheelY += rawY;
+					this._lastWheelEvent = event;
+					if (!this._wheelRafId) {
+						var scheduleFrame = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+						this._wheelRafId = scheduleFrame(function () {
+							self._wheelRafId = 0;
+							var curWb = window["Asc"] && window["Asc"]["editor"] && window["Asc"]["editor"].wb;
+							var curWs = curWb && curWb.getWorksheet && curWb.getWorksheet();
+							if (!curWs) {
+								self._pendingWheelX = 0;
+								self._pendingWheelY = 0;
+								return;
+							}
+							var curDpr = AscCommon.AscBrowser.retinaPixelRatio || 1;
+							var devX = self._pendingWheelX * curDpr;
+							var devY = self._pendingWheelY * curDpr;
+							var moveDevX = Math.trunc(devX);
+							var moveDevY = Math.trunc(devY);
+							self._pendingWheelX = (devX - moveDevX) / curDpr;
+							self._pendingWheelY = (devY - moveDevY) / curDpr;
+							if (!moveDevX && !moveDevY) return;
+							var hStep = Asc.round(curWs.getHScrollStep()) || 1;
+							var vStep = Asc.round(curWs.getVScrollStep()) || 1;
+							// scrollHorizontal uses Math.ceil (returns if < 1); scrollVertical uses Math.floor
+							var dx = !moveDevX ? 0 : (Math.abs(moveDevX) === 1 ? (moveDevX / hStep) : ((moveDevX - Math.sign(moveDevX) * 1e-4) / hStep));
+							var dy = !moveDevY ? 0 : ((moveDevY + Math.sign(moveDevY) * 1e-4) / vStep);
+							self.handlers.trigger("updateWorksheet", undefined, undefined, undefined, function () {
+								if (dx) self.scrollHorizontal(dx, null);
+								if (dy) self.scrollVertical(dy, null);
+							});
+						});
+					}
+					if (this._wheelMoveTimer) clearTimeout(this._wheelMoveTimer);
+					this._wheelMoveTimer = setTimeout(function () {
+						self._wheelMoveTimer = null;
+						self._pendingWheelX = 0;
+						self._pendingWheelY = 0;
+						if (self._lastWheelEvent) {
+							self._onMouseMove(self._lastWheelEvent);
+							self._lastWheelEvent = null;
+						}
+					}, 120);
+				}
+				AscCommon.stopEvent(event);
+				return true;
+			}
+
 			//TODO!!! while only check direction. need refactor, and replace up code on checkMouseWhell function
 			let values = AscCommon.checkMouseWhell(event, {
 				isSupportBidirectional : false,
@@ -2156,44 +2256,37 @@
 				isUseMaximumDelta : true
 			});
 
-			const wb = window["Asc"]["editor"].wb;
-			//TODO for mac touchpads. need review
-			if (wb.smoothScroll && AscCommon.AscBrowser.isMacOs) {
-				deltaX = (values.x / wb.getWorksheet().getHScrollStep()) * AscCommon.AscBrowser.retinaPixelRatio;
-				deltaY = (values.y / wb.getWorksheet().getVScrollStep()) * AscCommon.AscBrowser.retinaPixelRatio;
-			} else {
-				if (undefined !== event.wheelDelta && 0 !== event.wheelDelta) {
-					deltaY = -1 * event.wheelDelta / 40;
-				} else if (undefined !== event.detail && 0 !== event.detail) {
-					// FF
-					deltaY = event.detail;
-				} else if (undefined !== event.deltaY && 0 !== event.deltaY) {
-					// FF
-					//limiting step due to incorrect deltaY value after FF update
-					//TODO needs to be revised. correct values ​​are needed and taking into account the system step.
-					var _maxDelta = 3;
-					if (AscCommon.AscBrowser.isMozilla && Math.abs(event.deltaY) > _maxDelta) {
-						deltaY = Math.sign(event.deltaY) * _maxDelta;
-					} else {
-						deltaY = event.deltaY;
-					}
+			if (undefined !== event.wheelDelta && 0 !== event.wheelDelta) {
+				deltaY = -1 * event.wheelDelta / 40;
+			} else if (undefined !== event.detail && 0 !== event.detail) {
+				// FF
+				deltaY = event.detail;
+			} else if (undefined !== event.deltaY && 0 !== event.deltaY) {
+				// FF
+				//limiting step due to incorrect deltaY value after FF update
+				//TODO needs to be revised. correct values ​​are needed and taking into account the system step.
+				var _maxDelta = 3;
+				if (AscCommon.AscBrowser.isMozilla && Math.abs(event.deltaY) > _maxDelta) {
+					deltaY = Math.sign(event.deltaY) * _maxDelta;
+				} else {
+					deltaY = event.deltaY;
 				}
-				if (undefined !== event.deltaX && 0 !== event.deltaX) {
-					deltaX = event.deltaX;
-				}
-				if (event.axis !== undefined && event.axis === event.HORIZONTAL_AXIS) {
-					deltaX = deltaY;
-					deltaY = 0;
-				}
+			}
+			if (undefined !== event.deltaX && 0 !== event.deltaX) {
+				deltaX = event.deltaX;
+			}
+			if (event.axis !== undefined && event.axis === event.HORIZONTAL_AXIS) {
+				deltaX = deltaY;
+				deltaY = 0;
+			}
 
-				if (undefined !== event.wheelDeltaX && 0 !== event.wheelDeltaX) {
-					// Webkit
-					deltaX = -1 * event.wheelDeltaX / 40;
-				}
-				if (undefined !== event.wheelDeltaY && 0 !== event.wheelDeltaY) {
-					// Webkit
-					deltaY = -1 * event.wheelDeltaY / 40;
-				}
+			if (undefined !== event.wheelDeltaX && 0 !== event.wheelDeltaX) {
+				// Webkit
+				deltaX = -1 * event.wheelDeltaX / 40;
+			}
+			if (undefined !== event.wheelDeltaY && 0 !== event.wheelDeltaY) {
+				// Webkit
+				deltaY = -1 * event.wheelDeltaY / 40;
 			}
 
 			if (values.x === 0) {
