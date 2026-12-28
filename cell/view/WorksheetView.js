@@ -11845,13 +11845,33 @@ function isAllowPasteLink(pastedWb) {
 
 
         //ToDo this.drawDepCells();
-        this.cellCommentator.updateActiveComment();
-        this.cellCommentator.drawCommentCells();
-		window['AscCommon'].g_specialPasteHelper.SpecialPasteButton_Update_Position();
-		Asc.editor.toggleChartElementsCallback();
-        this.handlers.trigger("toggleAutoCorrectOptions", true);
+        this._schedulePostScrollUiSync();
         //this.model.updateTopLeftCell(this.visibleRange);
         return this;
+    };
+
+    WorksheetView.prototype._schedulePostScrollUiSync = function () {
+        var self = this;
+        if (this._postScrollUiTimer) {
+            clearTimeout(this._postScrollUiTimer);
+        }
+        this._postScrollUiTimer = setTimeout(function () {
+            self._postScrollUiTimer = null;
+            if (!self.model || !self.cellCommentator) return;
+            try {
+                self.cellCommentator.updateActiveComment();
+                self.cellCommentator.drawCommentCells();
+                if (window['AscCommon'] && window['AscCommon'].g_specialPasteHelper) {
+                    window['AscCommon'].g_specialPasteHelper.SpecialPasteButton_Update_Position();
+                }
+                if (Asc && Asc.editor && typeof Asc.editor.toggleChartElementsCallback === 'function') {
+                    Asc.editor.toggleChartElementsCallback();
+                }
+                if (self.handlers && typeof self.handlers.trigger === 'function') {
+                    self.handlers.trigger("toggleAutoCorrectOptions", true);
+                }
+            } catch (_e) {}
+        }, 90);
     };
 
 
@@ -12209,11 +12229,7 @@ function isAllowPasteLink(pastedWb) {
 		}
 
         //ToDo this.drawDepCells();
-        this.cellCommentator.updateActiveComment();
-        this.cellCommentator.drawCommentCells();
-		window['AscCommon'].g_specialPasteHelper.SpecialPasteButton_Update_Position();
-		Asc.editor.toggleChartElementsCallback();
-        this.handlers.trigger("toggleAutoCorrectOptions", true);
+        this._schedulePostScrollUiSync();
 
 		//this.model.updateTopLeftCell(this.visibleRange);
         return this;
