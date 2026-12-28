@@ -197,7 +197,8 @@
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.EnDash] = [new AscShortcut(Asc.c_oAscPresentationShortcutType.EnDash, keyCodes.KeyMinus, false, false, true, false, true)];
 
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenFindDialog].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenFindDialog, keyCodes.KeyF, false, false, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenCommentsPanel].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenCommentsPanel, keyCodes.KeyH, false, true, false, true));
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenFindAndReplaceMenu].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenFindAndReplaceMenu, keyCodes.KeyH, false, true, false, true));
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenCommentsPanel] = [new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenCommentsPanel, keyCodes.KeyH, true, false, true, false)];
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenCommentField].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenCommentField, keyCodes.KeyA, false, false, true, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.OpenChatPanel].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.OpenChatPanel, keyCodes.KeyQ, true, false, true, false));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Save].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Save, keyCodes.KeyS, false, false, false, true));
@@ -206,7 +207,8 @@
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Zoom100].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Zoom100, keyCodes.Digit0, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.ZoomIn].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.ZoomIn, keyCodes.KeyEqual, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.ZoomOut].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.ZoomOut, keyCodes.KeyMinus, false, false, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.NewSlide].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.NewSlide, keyCodes.KeyM, false, false, false, true));
+		// Align NewSlide with MS PowerPoint for Mac (Cmd+Shift+N & Ctrl+M; avoid Cmd+M macOS Minimize Window)
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.NewSlide].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.NewSlide, keyCodes.KeyN, false, true, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Duplicate].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Duplicate, keyCodes.KeyD, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.MoveSlideToBegin].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.MoveSlideToBegin, keyCodes.ArrowUp, false, true, false, true), new AscShortcut(Asc.c_oAscPresentationShortcutType.MoveSlideToBegin, keyCodes.PageUp, false, true, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.MoveSlideToEnd].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.MoveSlideToEnd, keyCodes.ArrowDown, false, true, false, true), new AscShortcut(Asc.c_oAscPresentationShortcutType.MoveSlideToEnd, keyCodes.PageDown, false, true, false, true));
@@ -224,17 +226,19 @@
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Underline].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Underline, keyCodes.KeyU, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Strikeout].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Strikeout, keyCodes.Digit5, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Subscript].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Subscript, keyCodes.Period, false, false, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Superscript].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Superscript, keyCodes.Comma, false, false, false, true));
+		// Avoid Cmd+, (macOS Preferences): use Cmd+Shift+= for Superscript
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Superscript].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Superscript, keyCodes.KeyEqual, false, true, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.BulletList].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.BulletList, keyCodes.KeyL, false, true, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.ResetChar].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.ResetChar, keyCodes.Space, false, false, false, true));
+		// Keep Ctrl+Space for ResetChar on macOS (Cmd+Space is macOS Spotlight)
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.IncreaseFontSize].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.IncreaseFontSize, keyCodes.BracketRight, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.DecreaseFontSize].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.DecreaseFontSize, keyCodes.BracketLeft, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.CenterPara].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.CenterPara, keyCodes.KeyE, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.JustifyPara].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.JustifyPara, keyCodes.KeyJ, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.RightPara].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.RightPara, keyCodes.KeyR, false, false, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.LeftPara].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.LeftPara, keyCodes.KeyL, false, false, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Indent].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.Indent, keyCodes.KeyM, false, false, false, true));
-		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.UnIndent].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.UnIndent, keyCodes.KeyM, false, true, false, true));
+		// Avoid Cmd+M (macOS Minimize Window) for Indent/UnIndent in slides
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.Indent] = [new AscShortcut(Asc.c_oAscPresentationShortcutType.Indent, keyCodes.KeyM, true, false, true, false)];
+		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.UnIndent] = [new AscShortcut(Asc.c_oAscPresentationShortcutType.UnIndent, keyCodes.KeyM, true, true, true, false)];
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.EuroSign].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.EuroSign, keyCodes.KeyE, false, false, true, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.NonBreakingSpace].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.NonBreakingSpace, keyCodes.Space, false, true, false, true));
 		c_oAscDefaultShortcuts[Asc.c_oAscPresentationShortcutType.GoToNextPlaceholder].push(new AscShortcut(Asc.c_oAscPresentationShortcutType.GoToNextPlaceholder, keyCodes.Enter, false, false, false, true));
